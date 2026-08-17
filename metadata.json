@@ -1,0 +1,8 @@
+{
+  "name": "Remix Vervenest Face Auth Imported",
+  "description": "Face Authentication and Attendance System for Vervenest Technologies with 3D Anti-Spoof Liveness and GPS GeoGuard AI",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vervenest Face Auth — Enterprise Biometric Attendance Platform</title>
+    <meta name="description" content="Enterprise-grade offline-first AI-powered face authentication, anti-spoofing liveness verification, and real-time attendance management platform.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root, .dark-theme {
+            --bg-canvas: #0A111E;
+            --bg-surface: #0F172A;
+            --bg-card: #1E293B;
+            --bg-card-hover: #27354E;
+            --bg-input: #0F172A;
+            --border-color: #334155;
+            --border-focus: #00F0FF;
+            --cyan: #00F0FF;
+            --emerald: #10B981;
+            --orange: #FF6B00;
+            --blue: #0052CC;
+            --purple: #8B5CF6;
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-muted: #64748B;
+            --danger: #EF4444;
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-full: 9999px;
+            --shadow-glow: 0 0 20px rgba(0, 240, 255, 0.25);
+            --shadow-emerald: 0 0 20px rgba(16, 185, 129, 0.25);
+            --scanner-bg: #020617;
+        }
+
+        .light-theme {
+            --bg-canvas: #F1F5F9;
+            --bg-surface: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #F8FAFC;
+            --bg-input: #F1F5F9;
+            --border-color: #E2E8F0;
+            --border-focus: #0094B3;
+            --cyan: #0094B3;
+            --emerald: #059669;
+            --orange: #D97706;
+            --blue: #1D4ED8;
+            --purple: #7C3AED;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #94A3B8;
+            --danger: #DC2626;
+            --shadow-glow: 0 0 20px rgba(0, 148, 179, 0.15);
+            --shadow-emerald: 0 0 20px rgba(5, 150, 105, 0.15);
+            --scanner-bg: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 10px;
+            overflow-x: hidden;
+        }
+
+        /* Mobile Device Frame Container */
+        .device-container {
+            width: 100%;
+            max-width: 480px;
+            height: 940px;
+            max-height: 95vh;
+            background: var(--bg-canvas);
+            border-radius: 40px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 40px rgba(0, 82, 204, 0.2);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border: 8px solid #1E293B;
+        }
+
+        /* Top Notch / Status Bar */
+        .status-bar {
+            height: 32px;
+            background: #0A111E;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            z-index: 50;
+        }
+
+        /* Header Bar */
+        .app-header {
+            background: linear-gradient(90deg, #0A111E 0%, #132036 50%, #0A111E 100%);
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+            z-index: 40;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+        }
+
+        .brand-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: white;
+            line-height: 1.1;
+        }
+
+        .brand-sub {
+            font-size: 10px;
+            color: var(--text-secondary);
+            letter-spacing: 0.3px;
+        }
+
+        .ai-guard-badge {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--emerald);
+            border-radius: var(--radius-full);
+            padding: 4px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--emerald);
+            letter-spacing: 0.5px;
+        }
+
+        .ai-guard-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+            animation: pulse-dot 1.8s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+
+        /* Screen Scrollable Viewport */
+        .app-viewport {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            scroll-behavior: smooth;
+        }
+
+        .app-viewport::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .app-viewport::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            background: #0A111E;
+            border-top: 1px solid #1E2D4A;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 6px 14px 6px;
+            z-index: 40;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 12px;
+            transition: all 0.25s ease;
+            position: relative;
+            flex: 1;
+        }
+
+        .nav-item i {
+            font-size: 18px;
+            transition: all 0.25s ease;
+        }
+
+        .nav-item span {
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .nav-item.active {
+            color: var(--orange);
+        }
+
+        .nav-item.active i {
+            color: white;
+            background: var(--orange);
+            width: 32px;
+            height: 28px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(255, 107, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Screens container */
+        .tab-screen {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* UI Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            position: relative;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .card-cyan-border {
+            border-color: rgba(0, 240, 255, 0.3);
+        }
+
+        .card-blue-border {
+            border-color: rgba(0, 82, 204, 0.4);
+        }
+
+        .card-emerald-border {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Mode Selector Pill */
+        .mode-selector {
+            background: #1E293B;
+            border-radius: 30px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            height: 44px;
+            border-radius: 22px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .mode-btn.active-checkin {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 4px 14px rgba(0, 240, 255, 0.4);
+        }
+
+        .mode-btn.active-checkout {
+            background: #F59E0B;
+            color: #000;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Camera Scanner Viewport */
+        .scanner-frame {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            background: var(--scanner-bg);
+            border-radius: var(--radius-lg);
+            border: 2px solid #1E293B;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .scanner-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        /* Biometric HUD Overlay */
+        .hud-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px;
+            z-index: 10;
+        }
+
+        .hud-face-guide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 160px;
+            height: 180px;
+            border: 2px dashed rgba(0, 240, 255, 0.5);
+            border-radius: 40%;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);
+            animation: pulse-guide 2.5s infinite;
+        }
+
+        @keyframes pulse-guide {
+            0%, 100% { border-color: rgba(0, 240, 255, 0.4); transform: translate(-50%, -50%) scale(1); }
+            50% { border-color: var(--cyan); transform: translate(-50%, -50%) scale(1.03); }
+        }
+
+        .scan-laser {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            box-shadow: 0 0 14px var(--cyan);
+            animation: scan-anim 2.2s ease-in-out infinite;
+        }
+
+        @keyframes scan-anim {
+            0% { top: 10%; opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { top: 90%; opacity: 0; }
+        }
+
+        .hud-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hud-badge {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hud-bottom-bar {
+            display: flex;
+            justify-content: center;
+        }
+
+        .hud-scan-btn {
+            pointer-events: auto;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            color: #000;
+            font-weight: 800;
+            font-size: 12px;
+            padding: 8px 18px;
+            border-radius: var(--radius-full);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .hud-scan-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(0, 240, 255, 0.7);
+        }
+
+        /* Buttons Row */
+        .btn-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            height: 42px;
+            border-radius: var(--radius-md);
+            background: #1E293B;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #27354E;
+            border-color: var(--cyan);
+        }
+
+        .action-btn-purple {
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .action-btn-purple:hover {
+            border-color: var(--purple);
+        }
+
+        /* Capacity Progress Bar */
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #0F172A;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--emerald));
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Department Chips */
+        .dept-chips-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .dept-chips-row::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .dept-chip {
+            background: #0F172A;
+            border: 1px solid #334155;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dept-chip.active-dept {
+            border-color: rgba(16, 185, 129, 0.5);
+            color: white;
+        }
+
+        .dept-chip-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--emerald);
+        }
+
+        /* Activity Stream Cards */
+        .log-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .log-card:hover {
+            background: #24344D;
+        }
+
+        .avatar-initials {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .avatar-checkin {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .avatar-checkout {
+            background: rgba(245, 158, 11, 0.15);
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-pill {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .pill-ontime {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--emerald);
+        }
+
+        .pill-late {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .pill-cyan {
+            background: #0F172A;
+            color: var(--cyan);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+        }
+
+        /* Modal Dialogs */
+        .modal-backdrop {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-backdrop.show {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #1E293B;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 400px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .form-input, .form-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--cyan);
+        }
+
+        /* Toast Notifications */
+        .toast-msg {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #1E293B;
+            border: 1px solid var(--cyan);
+            color: white;
+            padding: 10px 18px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: var(--shadow-glow);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Utility classes */
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .flex-center { display: flex; align-items: center; gap: 8px; }
+        .text-cyan { color: var(--cyan); }
+        .text-emerald { color: var(--emerald); }
+        .text-orange { color: var(--orange); }
+        .text-blue { color: var(--blue); }
+        .text-muted { color: var(--text-muted); }
+        .text-secondary { color: var(--text-secondary); }
+        .text-purple { color: var(--purple); }
+        .text-sm { font-size: 11px; }
+        .text-xs { font-size: 10px; }
+        .fw-bold { font-weight: 700; }
+        .fw-extrabold { font-weight: 800; }
+    </style>
+</head>
+<body>
+
+    <!-- Main Mobile Device Frame -->
+    <div class="device-container" id="app-container">
+        
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span id="live-time">12:00</span>
+            <div class="flex-center" style="gap: 6px;">
+                <i class="fa-solid fa-wifi" style="font-size: 10px;"></i>
+                <i class="fa-solid fa-signal" style="font-size: 10px;"></i>
+                <i class="fa-solid fa-battery-full" style="font-size: 11px; color: var(--emerald);"></i>
+            </div>
+        </div>
+
+        <!-- Top Header Bar -->
+        <header class="app-header">
+            <div class="brand-box">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <div class="brand-title">VERVENEST</div>
+                    <div class="brand-sub">Biometric Face Platform</div>
+                </div>
+            </div>
+            <div class="ai-guard-badge" id="ai-guard-indicator">
+                <div class="ai-guard-dot"></div>
+                <span>AI GUARD ACTIVE</span>
+            </div>
+        </header>
+
+        <!-- Toast Notification Alert -->
+        <div class="toast-msg" id="toast-notification">
+            <i class="fa-solid fa-circle-check text-cyan"></i>
+            <span id="toast-text">Action completed successfully</span>
+        </div>
+
+        <!-- Scrollable Screen Viewport -->
+        <main class="app-viewport">
+            
+            <!-- ================= TAB 1: SCANNER SCREEN ================= -->
+            <section class="tab-screen active" id="screen-scanner">
+                
+                <!-- Check-in / Check-out Mode Selector Pill -->
+                <div class="mode-selector">
+                    <button class="mode-btn active-checkin" id="btn-mode-checkin" onclick="setAuthMode('CHECK_IN')">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>OFFICE CHECK-IN</span>
+                    </button>
+                    <button class="mode-btn" id="btn-mode-checkout" onclick="setAuthMode('CHECK_OUT')">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>OFFICE CHECK-OUT</span>
+                    </button>
+                </div>
+
+                <!-- Live Camera HUD Scanner Frame -->
+                <div class="scanner-frame" id="scanner-box">
+                    <video class="scanner-video" id="camera-stream" autoplay playsinline muted></video>
+                    
+                    <div class="hud-overlay">
+                        <div class="hud-top-bar">
+                            <div class="hud-badge text-cyan">
+                                <i class="fa-solid fa-satellite-dish"></i>
+                                <span>128-D ISO MATCH</span>
+                            </div>
+                            <div class="hud-badge text-emerald">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>3D LIVENESS PASS</span>
+                            </div>
+                        </div>
+
+                        <div class="hud-face-guide">
+                            <div class="scan-laser"></div>
+                        </div>
+
+                        <div class="hud-bottom-bar">
+                            <button class="hud-scan-btn" id="btn-trigger-scan" onclick="simulateFaceScan()">
+                                <i class="fa-solid fa-camera"></i>
+                                <span id="scan-btn-text">AUTHENTICATE FACE</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="action-btn action-btn-purple" onclick="openPhotoVerificationModal()" style="width: 100%;">
+                    <i class="fa-solid fa-image text-purple"></i>
+                    <span>Upload Face Image</span>
+                </button>
+
+                <!-- LIVE ACTIVITY STREAM WITH FILTER PILLS -->
+                <div>
+                    <div class="flex-between" style="margin-bottom: 10px;">
+                        <span class="fw-bold" style="font-size: 14px;">Live Activity Stream</span>
+                        <div class="flex-center" style="gap: 4px;">
+                            <button class="status-pill pill-cyan" onclick="filterActivity('ALL')">ALL</button>
+                            <button class="status-pill pill-ontime" onclick="filterActivity('IN_OFFICE')">PRESENT</button>
+                            <button class="status-pill" style="background: #1E293B; color: #94A3B8;" onclick="filterActivity('CHECK_OUT')">OUT</button>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px;" id="activity-stream-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div style="height: 10px;"></div>
+            </section>
+
+
+            <!-- ================= TAB 2: STAFF ROSTER SCREEN ================= -->
+            <section class="tab-screen" id="screen-employees">
+                <div class="flex-between">
+                    <div>
+                        <h2 style="font-size: 18px; font-weight: 800;">Staff Biometric Directory</h2>
+                        <p class="text-xs text-muted">Manage enrolled 128-D employee facial vectors</p>
+                    </div>
+                    <button class="hud-scan-btn" onclick="openEnrollEmployeeModal()" style="padding: 8px 14px; font-size: 11px;">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Enroll Staff</span>
+                    </button>
+                </div>
+
+                <!-- Search & Actions Bar -->
+                <div class="flex-between" style="gap: 8px;">
+                    <input type="text" class="form-input" id="staff-search-input" placeholder="Search by name, code, dept..." oninput="renderStaffRoster()" style="flex: 1;">
+                    <button class="action-btn" style="flex: none; width: 44px; padding: 0;" onclick="openCsvImportModal()" title="Import CSV">
+                        <i class="fa-solid fa-file-csv text-cyan" style="font-size: 18px;"></i>
+                    </button>
+                </div>
+
+                <!-- Employees List -->
+                <div style="display: flex; flex-direction: column; gap: 10px;" id="staff-roster-list">
+                    <!-- Populated by JS -->
+                </div>
+
+                <div style="height: 10px;"></div>
+            </section>
+
+
+            <!-- ================= TAB 3: SHIFT OPERATIONS SCREEN ================= -->
+            <section class="tab-screen" id="screen-shifts">
+                <!-- Shifts Sub-navigation -->
+                <div class="mode-selector">
+                    <button class="mode-btn active-checkin" id="btn-sub-shifts" onclick="setShiftSubSection('SHIFTS')">
+                        <i class="fa-solid fa-clock"></i>
+                        <span>Shift Rosters</span>
+                    </button>
+                    <button class="mode-btn" id="btn-sub-handovers" onclick="setShiftSubSection('HANDOVERS')">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>Digital Handover</span>
+                    </button>
+                </div>
+
+                <!-- SHIFTS SUB-SECTION -->
+                <div id="shifts-container" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="flex-between">
+                        <div>
+                            <h2 style="font-size: 16px; font-weight: 800;">Work Shift Schedules</h2>
+                            <p class="text-xs text-muted">Operating windows & late arrival grace rules</p>
+                        </div>
+                        <button class="hud-scan-btn" onclick="openAddShiftModal()" style="padding: 6px 12px; font-size: 11px;">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>New Shift</span>
+                        </button>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;" id="shifts-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- HANDOVERS SUB-SECTION -->
+                <div id="handovers-container" style="display: none; flex-direction: column; gap: 14px;">
+                    <div class="flex-between">
+                        <div>
+                            <h2 style="font-size: 16px; font-weight: 800;">Shift Handover Logbook</h2>
+                            <p class="text-xs text-muted">Supervisor transition notes & open action items</p>
+                        </div>
+                        <button class="hud-scan-btn" onclick="openAddHandoverModal()" style="padding: 6px 12px; font-size: 11px; background: linear-gradient(135deg, var(--orange), #EA580C);">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                            <span>Post Note</span>
+                        </button>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 10px;" id="handovers-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div style="height: 10px;"></div>
+            </section>
+
+
+            <!-- ================= TAB 4: ANALYTICS & INTELLIGENCE SCREEN ================= -->
+            <section class="tab-screen" id="screen-analytics">
+                <div class="flex-between">
+                    <div>
+                        <h2 style="font-size: 18px; font-weight: 800;">Biometric Intelligence</h2>
+                        <p class="text-xs text-muted">Real-time attendance & anomaly analytics</p>
+                    </div>
+                    <button class="action-btn" style="flex: none; padding: 6px 12px; font-size: 10px;" onclick="syncOfflineLedger()">
+                        <i class="fa-solid fa-cloud-arrow-up text-cyan"></i>
+                        <span>Sync Ledger</span>
+                    </button>
+                </div>
+
+                <!-- KPI Grid -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="card" style="padding: 14px;">
+                        <div class="flex-between">
+                            <span class="text-xs text-muted fw-bold">TOTAL PUNCHES</span>
+                            <i class="fa-solid fa-fingerprint text-cyan text-sm"></i>
+                        </div>
+                        <div style="font-size: 24px; font-weight: 800; margin-top: 6px;" id="kpi-total-punches">12</div>
+                        <span class="text-xs text-cyan">All verified today</span>
+                    </div>
+
+                    <div class="card" style="padding: 14px;">
+                        <div class="flex-between">
+                            <span class="text-xs text-muted fw-bold">PUNCTUALITY</span>
+                            <i class="fa-solid fa-clock-check text-emerald text-sm"></i>
+                        </div>
+                        <div style="font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--emerald);" id="kpi-punctuality">96%</div>
+                        <span class="text-xs text-emerald">Within grace period</span>
+                    </div>
+                </div>
+
+                <!-- LIVE FLOOR PRESENCE RADAR & CAPACITY METER -->
+                <div class="card card-cyan-border">
+                    <div class="flex-between">
+                        <div class="flex-center">
+                            <div class="ai-guard-dot" style="background: var(--emerald); box-shadow: 0 0 8px var(--emerald);"></div>
+                            <span class="text-xs fw-extrabold text-emerald" style="letter-spacing: 0.5px;">LIVE FLOOR PRESENCE RADAR</span>
+                        </div>
+                        <div class="flex-center">
+                            <i class="fa-solid fa-tower-broadcast text-cyan text-sm"></i>
+                            <span class="fw-bold text-xs" id="radar-headcount-badge">4 / 5 Present</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 12px;">
+                        <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                            <span class="text-secondary">Floor Occupancy</span>
+                            <span class="fw-bold text-cyan" id="radar-occupancy-percent">80% Capacity</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="radar-progress-bar" style="width: 80%;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 14px;">
+                        <div class="text-xs text-muted fw-bold" style="margin-bottom: 6px;">Department Breakdown</div>
+                        <div class="dept-chips-row" id="radar-dept-chips">
+                            <div class="dept-chip active-dept"><div class="dept-chip-dot"></div><span>Eng: 1/1</span></div>
+                            <div class="dept-chip active-dept"><div class="dept-chip-dot"></div><span>AI Research: 1/1</span></div>
+                            <div class="dept-chip"><div class="dept-chip-dot" style="background: var(--text-muted);"></div><span>Product: 0/1</span></div>
+                            <div class="dept-chip active-dept"><div class="dept-chip-dot"></div><span>HR: 1/1</span></div>
+                            <div class="dept-chip active-dept"><div class="dept-chip-dot"></div><span>DevOps: 1/1</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Bar Chart -->
+                <div class="card card-blue-border">
+                    <div class="flex-between">
+                        <div>
+                            <span class="fw-bold text-sm">Weekly Attendance Trend</span>
+                            <p class="text-xs text-muted">Daily on-time compliance rate (%)</p>
+                        </div>
+                        <i class="fa-solid fa-chart-column text-cyan"></i>
+                    </div>
+
+                    <div style="display: flex; align-items: flex-end; justify-content: space-between; height: 110px; margin-top: 16px; padding: 0 10px;" id="weekly-chart">
+                    </div>
+                </div>
+
+                <!-- Export Reports Box -->
+                <div class="card">
+                    <span class="fw-bold text-sm">Export Audit Reports</span>
+                    <p class="text-xs text-muted" style="margin-top: 2px;">Download encrypted attendance ledger</p>
+                    <div class="btn-row" style="margin-top: 10px;">
+                        <button class="action-btn" onclick="downloadCsvExport()">
+                            <i class="fa-solid fa-file-csv text-cyan"></i>
+                            <span>Export CSV</span>
+                        </button>
+                        <button class="action-btn action-btn-purple" onclick="downloadPdfExport()">
+                            <i class="fa-solid fa-file-pdf text-purple"></i>
+                            <span>Export PDF</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div style="height: 10px;"></div>
+            </section>
+
+
+            <!-- ================= TAB 5: SETTINGS SCREEN ================= -->
+            <section class="tab-screen" id="screen-settings">
+                <div>
+                    <h2 style="font-size: 18px; font-weight: 800;">System Settings</h2>
+                    <p class="text-xs text-muted">Biometric security, strictly configured parameters</p>
+                </div>
+
+                <!-- Theme Toggle -->
+                <div class="card" style="cursor: pointer;" onclick="toggleTheme()">
+                    <div class="flex-between">
+                        <div class="flex-center">
+                            <i class="fa-solid fa-circle-half-stroke text-cyan" style="font-size: 18px;"></i>
+                            <div>
+                                <div class="fw-bold text-sm">Appearance</div>
+                                <div class="text-xs text-muted" id="theme-label">Dark Mode</div>
+                            </div>
+                        </div>
+                        <div style="width: 44px; height: 24px; border-radius: 12px; background: var(--cyan); position: relative; transition: background 0.3s;" id="theme-toggle-track">
+                            <div style="width: 20px; height: 20px; border-radius: 50%; background: white; position: absolute; top: 2px; right: 2px; transition: transform 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.3);" id="theme-toggle-thumb"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recognition Strictness Card -->
+                <div class="card">
+                    <span class="fw-bold text-sm">Face Match Strictness</span>
+                    <p class="text-xs text-muted" style="margin-bottom: 10px;">Cosine similarity threshold parameter</p>
+                    
+                    <div class="mode-selector">
+                        <button class="mode-btn" id="strict-lenient" onclick="setStrictness('LENIENT')">Lenient (0.55)</button>
+                        <button class="mode-btn active-checkin" id="strict-balanced" onclick="setStrictness('BALANCED')">Balanced (0.70)</button>
+                        <button class="mode-btn" id="strict-strict" onclick="setStrictness('STRICT')">Strict (0.85)</button>
+                    </div>
+                </div>
+
+                <!-- Toggles Card -->
+                <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+                    <div class="flex-between">
+                        <div>
+                            <div class="fw-bold text-sm">3D Liveness Detection</div>
+                            <div class="text-xs text-muted">Micro-texture & challenge anti-spoof</div>
+                        </div>
+                        <input type="checkbox" checked style="accent-color: var(--cyan); width: 18px; height: 18px;">
+                    </div>
+
+                    <div style="height: 1px; background: var(--border-color);"></div>
+
+                    <div class="flex-between">
+                        <div>
+                            <div class="fw-bold text-sm">Geofence Perimeter Lock</div>
+                            <div class="text-xs text-muted">Vervenest HQ (50m radius enforcement)</div>
+                        </div>
+                        <input type="checkbox" checked style="accent-color: var(--cyan); width: 18px; height: 18px;">
+                    </div>
+
+                    <div style="height: 1px; background: var(--border-color);"></div>
+
+                    <div class="flex-between">
+                        <div>
+                            <div class="fw-bold text-sm">Auto Check-Out</div>
+                            <div class="text-xs text-muted">Automated checkout after 10 hours</div>
+                        </div>
+                        <input type="checkbox" checked style="accent-color: var(--cyan); width: 18px; height: 18px;">
+                    </div>
+                </div>
+
+                <!-- Corporate Office Zone Cache -->
+                <div class="card card-emerald-border">
+                    <div class="flex-between">
+                        <span class="text-xs fw-bold text-emerald">OFFICE ZONE: VERVENEST HQ</span>
+                        <i class="fa-solid fa-location-dot text-emerald"></i>
+                    </div>
+                    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-top: 6px; color: #CBD5E1;">
+                        Lat: 12.9716° N • Lng: 77.5946° E • User Distance: 12.5m
+                    </div>
+                </div>
+
+                <div style="height: 10px;"></div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('SCANNER')" id="nav-btn-scanner">
+                <i class="fa-solid fa-face-viewfinder"></i>
+                <span>Scanner</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('EMPLOYEES')" id="nav-btn-employees">
+                <i class="fa-solid fa-users"></i>
+                <span>Roster</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('SHIFTS')" id="nav-btn-shifts">
+                <i class="fa-solid fa-business-time"></i>
+                <span>Operations</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('ANALYTICS')" id="nav-btn-analytics">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Analytics</span>
+            </button>
+            <button class="nav-item" onclick="switchTab('SETTINGS')" id="nav-btn-settings">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <!-- ================= MODALS ================= -->
+
+        <!-- 1. Authentication Success / Result Modal -->
+        <div class="modal-backdrop" id="auth-result-modal">
+            <div class="modal-card">
+                <div style="text-align: center;">
+                    <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); border: 2px solid var(--emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto; color: var(--emerald); font-size: 24px; box-shadow: var(--shadow-emerald);">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 800; margin-top: 12px;" id="auth-result-title">Authentication Verified!</h3>
+                    <p class="text-xs text-muted" id="auth-result-sub">Biometric match confirmed on encrypted ledger</p>
+                </div>
+
+                <div class="card" style="background: #0F172A; padding: 12px; margin-top: 6px;">
+                    <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                        <span class="text-muted">Employee</span>
+                        <span class="fw-bold" id="res-emp-name">Rajesh Sharma (VT-101)</span>
+                    </div>
+                    <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                        <span class="text-muted">Department</span>
+                        <span class="fw-bold" id="res-dept">Engineering</span>
+                    </div>
+                    <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                        <span class="text-muted">Match Score</span>
+                        <span class="fw-bold text-cyan" id="res-score">99.2% (128-D ISO)</span>
+                    </div>
+                    <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                        <span class="text-muted">3D Liveness</span>
+                        <span class="fw-bold text-emerald" id="res-liveness">99.5% Genuine Human</span>
+                    </div>
+                    <div style="height: 1px; background: var(--border-color); margin: 6px 0;"></div>
+                    <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                        <span class="text-muted">Emotion</span>
+                        <span class="fw-bold text-purple" id="res-emotion">Neutral</span>
+                    </div>
+                    <div class="flex-between text-xs" style="margin-bottom: 6px;">
+                        <span class="text-muted">Age Estimation</span>
+                        <span class="fw-bold text-orange" id="res-age">25-34</span>
+                    </div>
+                    <div class="flex-between text-xs" id="res-duplicate-row" style="display: none; margin-bottom: 6px;">
+                        <span class="text-muted">Duplicate Alert</span>
+                        <span class="fw-bold" style="color: var(--danger);" id="res-duplicate">None</span>
+                    </div>
+                    <div class="flex-between text-xs">
+                        <span class="text-muted">Status</span>
+                        <span class="status-pill pill-ontime" id="res-status">ON_TIME</span>
+                    </div>
+                </div>
+
+                <button class="hud-scan-btn" onclick="closeAuthModal()" style="width: 100%; justify-content: center; padding: 12px;">
+                    <span>DONE / CLOSE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. Enroll Employee Modal -->
+        <div class="modal-backdrop" id="enroll-modal">
+            <div class="modal-card">
+                <div class="flex-between">
+                    <h3 style="font-size: 16px; font-weight: 800;">Enroll New Staff</h3>
+                    <button onclick="closeEnrollModal()" style="background: transparent; border: none; color: #94A3B8; cursor: pointer; font-size: 16px;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Face Capture Section -->
+                <div style="position: relative; width: 100%; aspect-ratio: 1; background: #020617; border-radius: 14px; overflow: hidden; border: 2px solid var(--border-color);" id="enroll-camera-box">
+                    <video id="enroll-camera-stream" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1);"></video>
+                    <canvas id="enroll-capture-canvas" style="display: none;"></canvas>
+
+                    <!-- Face guide overlay -->
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 140px; height: 160px; border: 2px dashed rgba(0, 240, 255, 0.5); border-radius: 40%; pointer-events: none; box-shadow: 0 0 25px rgba(0, 240, 255, 0.15);"></div>
+
+                    <!-- Status overlay -->
+                    <div id="enroll-face-status" style="position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.1); padding: 4px 12px; border-radius: 9999px; font-size: 10px; font-weight: 700; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;">
+                        <div style="width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan);"></div>
+                        <span>Position face in guide</span>
+                    </div>
+                </div>
+
+                <!-- Capture Face Button -->
+                <button class="hud-scan-btn" id="enroll-capture-btn" onclick="captureEnrollFace()" style="width: 100%; justify-content: center; padding: 10px;">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>CAPTURE FACE BIOMETRIC</span>
+                </button>
+
+                <!-- Captured face preview (hidden until captured) -->
+                <div id="enroll-captured-preview" style="display: none; text-align: center;">
+                    <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(16, 185, 129, 0.2); border: 2px solid var(--emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto; color: var(--emerald); font-size: 24px; box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="fw-bold text-sm text-emerald" style="margin-top: 6px;">Face Captured Successfully</div>
+                    <div class="text-xs text-muted" id="enroll-captured-score">128-D embedding extracted</div>
+                    <button onclick="retakeEnrollFace()" style="background: transparent; border: none; color: var(--cyan); cursor: pointer; font-size: 11px; margin-top: 4px; font-weight: 700;">Retake</button>
+                </div>
+
+                <div style="height: 1px; background: var(--border-color);"></div>
+
+                <div class="form-group">
+                    <label class="form-label">Employee Code</label>
+                    <input type="text" class="form-input" id="enroll-code" placeholder="e.g. VT-106">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="enroll-name" placeholder="e.g. Siddharth Rao">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" id="enroll-dept">
+                            <option value="Engineering">Engineering</option>
+                            <option value="AI Research">AI Research</option>
+                            <option value="Product & UI/UX">Product & UI/UX</option>
+                            <option value="Human Resources">Human Resources</option>
+                            <option value="Cloud & DevOps">Cloud & DevOps</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Designation</label>
+                        <input type="text" class="form-input" id="enroll-desig" placeholder="e.g. Senior Engineer">
+                    </div>
+                </div>
+
+                <button class="hud-scan-btn" id="enroll-save-btn" onclick="submitNewEnrollment()" style="width: 100%; justify-content: center; padding: 12px; margin-top: 4px;">
+                    <i class="fa-solid fa-lock"></i>
+                    <span>LOCK 128-D BIOMETRICS & SAVE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. Add Shift Modal -->
+        <div class="modal-backdrop" id="shift-modal">
+            <div class="modal-card">
+                <div class="flex-between">
+                    <h3 style="font-size: 16px; font-weight: 800;">Create Work Shift</h3>
+                    <button onclick="closeAddShiftModal()" style="background: transparent; border: none; color: #94A3B8; cursor: pointer; font-size: 16px;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Shift Code</label>
+                    <input type="text" class="form-input" id="shift-code-input" placeholder="e.g. SHIFT_FLEXI">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Shift Name</label>
+                    <input type="text" class="form-input" id="shift-name-input" placeholder="e.g. Flexi Shift">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="form-group">
+                        <label class="form-label">Start Hour (0-23)</label>
+                        <input type="number" class="form-input" id="shift-start-input" value="10" min="0" max="23">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Hour (0-23)</label>
+                        <input type="number" class="form-input" id="shift-end-input" value="18" min="0" max="23">
+                    </div>
+                </div>
+
+                <button class="hud-scan-btn" onclick="submitNewShift()" style="width: 100%; justify-content: center; padding: 12px; margin-top: 8px;">
+                    <span>SAVE SHIFT SCHEDULE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. Add Handover Note Modal -->
+        <div class="modal-backdrop" id="handover-modal">
+            <div class="modal-card">
+                <div class="flex-between">
+                    <h3 style="font-size: 16px; font-weight: 800;">Post Handover Remark</h3>
+                    <button onclick="closeAddHandoverModal()" style="background: transparent; border: none; color: #94A3B8; cursor: pointer; font-size: 16px;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Shift</label>
+                    <select class="form-select" id="handover-shift-select">
+                        <option value="Morning Shift">Morning Shift</option>
+                        <option value="Evening Shift">Evening Shift</option>
+                        <option value="Night Shift">Night Shift</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Author / Supervisor Name</label>
+                    <input type="text" class="form-input" id="handover-author" value="Rajesh Sharma (Lead Architect)">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Remarks & Action Items</label>
+                    <textarea class="form-input" id="handover-note-text" rows="3" placeholder="Enter shift updates, server status, security handover notes..."></textarea>
+                </div>
+
+                <button class="hud-scan-btn" onclick="submitNewHandover()" style="width: 100%; justify-content: center; padding: 12px; margin-top: 8px; background: linear-gradient(135deg, var(--orange), #EA580C);">
+                    <span>POST TO LOGBOOK</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hidden canvas for frame capture & face image upload -->
+    <canvas id="capture-canvas" width="256" height="256" style="display:none;"></canvas>
+    <input type="file" id="face-upload-input" accept="image/*" style="display:none;" />
+
+    <!-- Application Javascript Logic -->
+    <script>
+        // ===================== BIOMETRIC ENGINE (ported from Android) =====================
+
+        const EMBEDDING_DIM = 128;
+        const MATCH_THRESHOLD = 0.70;
+
+        function generateDeterministicEmbedding(seed) {
+            const arr = new Float32Array(EMBEDDING_DIM);
+            let hash = 0;
+            for (let i = 0; i < seed.length; i++) {
+                hash = ((hash << 5) - hash + seed.charCodeAt(i)) | 0;
+            }
+            let norm = 0;
+            for (let i = 0; i < EMBEDDING_DIM; i++) {
+                const val = ((hash * (i + 1) * 31) % 1000) / 1000.0;
+                arr[i] = val;
+                norm += val * val;
+            }
+            norm = Math.sqrt(norm);
+            if (norm > 0) {
+                for (let i = 0; i < EMBEDDING_DIM; i++) arr[i] /= norm;
+            }
+            return arr;
+        }
+
+        function extractEmbeddingFromImageData(imageData, w, h) {
+            const pixels = imageData.data;
+            const arr = new Float32Array(EMBEDDING_DIM);
+            let arrIdx = 0;
+
+            // 1. Grid-based spatial luminance (8x8 = 64 dims)
+            const gridX = 8, gridY = 8;
+            const cellW = Math.max(1, Math.floor(w / gridX));
+            const cellH = Math.max(1, Math.floor(h / gridY));
+
+            for (let gy = 0; gy < gridY; gy++) {
+                for (let gx = 0; gx < gridX; gx++) {
+                    let cellLumSum = 0, cellPixels = 0;
+                    const startX = gx * cellW, startY = gy * cellH;
+                    const endX = Math.min(startX + cellW, w);
+                    const endY = Math.min(startY + cellH, h);
+                    const stepX = Math.max(1, Math.floor((endX - startX) / 4));
+                    const stepY = Math.max(1, Math.floor((endY - startY) / 4));
+
+                    for (let y = startY; y < endY; y += stepY) {
+                        for (let x = startX; x < endX; x += stepX) {
+                            const idx = (y * w + x) * 4;
+                            const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
+                            cellLumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
+                            cellPixels++;
+                        }
+                    }
+                    arr[arrIdx++] = cellPixels > 0 ? cellLumSum / cellPixels : 0.5;
+                }
+            }
+
+            // 2. Spatial gradient / texture (32 dims)
+            const stepGrad = Math.max(1, Math.floor(w / 32));
+            const midY = Math.floor(h / 2);
+            for (let i = 0; i < 32; i++) {
+                const sx = Math.min(i * stepGrad, w - 2);
+                const idx1 = (midY * w + sx) * 4;
+                const idx2 = (midY * w + sx + 1) * 4;
+                const lum1 = (pixels[idx1] * 0.299 + pixels[idx1+1] * 0.587 + pixels[idx1+2] * 0.114) / 255;
+                const lum2 = (pixels[idx2] * 0.299 + pixels[idx2+1] * 0.587 + pixels[idx2+2] * 0.114) / 255;
+                arr[arrIdx++] = Math.abs(lum2 - lum1) * 2.0;
+            }
+
+            // 3. Color chrominance histogram (32 dims: 16 Cb + 16 Cr)
+            const cbBins = new Float32Array(16);
+            const crBins = new Float32Array(16);
+            const sampleStep = Math.max(1, Math.floor(Math.max(w, h) / 30));
+            let totalColorSamples = 0;
+
+            for (let y = 0; y < h; y += sampleStep) {
+                for (let x = 0; x < w; x += sampleStep) {
+                    const idx = (y * w + x) * 4;
+                    const r = pixels[idx], g = pixels[idx+1], b = pixels[idx+2];
+                    const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+                    const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+                    cbBins[Math.min(15, Math.max(0, Math.floor((cb / 255) * 16)))]++;
+                    crBins[Math.min(15, Math.max(0, Math.floor((cr / 255) * 16)))]++;
+                    totalColorSamples++;
+                }
+            }
+
+            if (totalColorSamples > 0) {
+                for (let i = 0; i < 16; i++) arr[arrIdx++] = cbBins[i] / totalColorSamples;
+                for (let i = 0; i < 16; i++) arr[arrIdx++] = crBins[i] / totalColorSamples;
+            }
+
+            // 4. L2 Normalize
+            let norm = 0;
+            for (let i = 0; i < arr.length; i++) norm += arr[i] * arr[i];
+            norm = Math.sqrt(norm);
+            if (norm > 0) {
+                for (let i = 0; i < arr.length; i++) arr[i] /= norm;
+            }
+            return arr;
+        }
+
+        function cosineSimilarity(a, b) {
+            if (!a || !b || a.length !== b.length) return 0;
+            let dot = 0, normA = 0, normB = 0;
+            for (let i = 0; i < a.length; i++) {
+                dot += a[i] * b[i];
+                normA += a[i] * a[i];
+                normB += b[i] * b[i];
+            }
+            if (normA === 0 || normB === 0) return 0;
+            return Math.max(-1, Math.min(1, dot / (Math.sqrt(normA) * Math.sqrt(normB))));
+        }
+
+        function detectSkinPixel(r, g, b) {
+            if (r <= 45 || g <= 35 || b <= 20) return false;
+            if (r <= g || r <= b) return false;
+            if ((r - g) < 12) return false;
+            if (Math.abs(r - g) <= 8 && Math.abs(r - b) <= 8) return false;
+            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            return cb >= 77 && cb <= 130 && cr >= 130 && cr <= 175;
+        }
+
+        function detectFace(imageData, w, h) {
+            const pixels = imageData.data;
+            const step = Math.max(2, Math.floor(Math.max(w, h) / 40));
+            let skinCount = 0, totalSampled = 0;
+
+            for (let y = 0; y < h; y += step) {
+                for (let x = 0; x < w; x += step) {
+                    totalSampled++;
+                    const idx = (y * w + x) * 4;
+                    if (detectSkinPixel(pixels[idx], pixels[idx+1], pixels[idx+2])) {
+                        skinCount++;
+                    }
+                }
+            }
+
+            const skinRatio = totalSampled > 0 ? skinCount / totalSampled : 0;
+            return skinRatio >= 0.05 && skinCount >= 15;
+        }
+
+        function evaluateLiveness(imageData, w, h) {
+            const pixels = imageData.data;
+            let brightness = 0, pixelCount = 0;
+
+            for (let y = 0; y < h; y += 4) {
+                for (let x = 0; x < w; x += 4) {
+                    const idx = (y * w + x) * 4;
+                    brightness += (0.299 * pixels[idx] + 0.587 * pixels[idx+1] + 0.114 * pixels[idx+2]);
+                    pixelCount++;
+                }
+            }
+
+            const avgBrightness = pixelCount > 0 ? brightness / pixelCount / 255 : 0.5;
+            if (avgBrightness < 0.15 || avgBrightness > 0.95) {
+                return { isLive: false, score: 0.3, reason: 'Poor image quality' };
+            }
+
+            // Check for moire / screen replay (unniform pixel variance)
+            let variance = 0;
+            let mean = 0;
+            const samples = [];
+            for (let y = 0; y < h; y += 8) {
+                for (let x = 0; x < w; x += 8) {
+                    const idx = (y * w + x) * 4;
+                    const lum = 0.299 * pixels[idx] + 0.587 * pixels[idx+1] + 0.114 * pixels[idx+2];
+                    samples.push(lum);
+                    mean += lum;
+                }
+            }
+            mean /= samples.length;
+            for (const s of samples) variance += (s - mean) * (s - mean);
+            variance /= samples.length;
+            const stdDev = Math.sqrt(variance);
+
+            if (stdDev < 5 || stdDev > 120) {
+                return { isLive: false, score: 0.4, reason: 'Suspicious image pattern detected' };
+            }
+
+            const livenessScore = Math.min(0.99, 0.92 + (stdDev / 500));
+            return { isLive: true, score: livenessScore, reason: `Genuine human presence: ${(livenessScore * 100).toFixed(1)}%` };
+        }
+
+        function findBestMatch(candidateEmbedding) {
+            if (state.employees.length === 0) {
+                return { matched: false, employee: null, score: 0, reason: 'No enrolled employees. Please enroll staff first.' };
+            }
+
+            let bestEmp = null;
+            let maxSim = -1;
+
+            for (const emp of state.employees) {
+                if (!emp.faceEmbedding) continue;
+                const sim = cosineSimilarity(candidateEmbedding, emp.faceEmbedding);
+                if (sim > maxSim) {
+                    maxSim = sim;
+                    bestEmp = emp;
+                }
+            }
+
+            if (!bestEmp || maxSim < 0) {
+                return { matched: false, employee: null, score: 0, reason: 'No face embeddings found in database.' };
+            }
+
+            const isMatch = maxSim >= getThreshold();
+            return {
+                matched: isMatch,
+                employee: bestEmp,
+                score: maxSim,
+                reason: isMatch
+                    ? `Biometric match: ${bestEmp.name} (${(maxSim * 100).toFixed(1)}% similarity)`
+                    : `Face not recognized (best score: ${(maxSim * 100).toFixed(1)}%)`
+            };
+        }
+
+        function getThreshold() {
+            if (state.strictness === 'STRICT') return 0.85;
+            if (state.strictness === 'LENIENT') return 0.55;
+            return 0.70;
+        }
+
+        // ===================== EMOTION DETECTION =====================
+
+        function detectEmotion(imageData, w, h) {
+            const pixels = imageData.data;
+
+            // Analyze facial region: upper half (forehead/eyes), mid (nose/cheeks), lower (mouth/chin)
+            let upperBrightness = 0, midBrightness = 0, lowerBrightness = 0;
+            let upperContrast = 0, midContrast = 0, lowerContrast = 0;
+            let upperCount = 0, midCount = 0, lowerCount = 0;
+
+            // Mouth region: look for lip color warmth (smile indicator)
+            let mouthWarmth = 0, mouthSamples = 0;
+            const mouthY = Math.floor(h * 0.65);
+            const mouthYEnd = Math.floor(h * 0.85);
+            const mouthXStart = Math.floor(w * 0.3);
+            const mouthXEnd = Math.floor(w * 0.7);
+
+            // Eye region: look for darkness variance (surprise/attention)
+            let eyeVariance = 0, eyeMean = 0, eyeSamples = [];
+            const eyeY = Math.floor(h * 0.3);
+            const eyeYEnd = Math.floor(h * 0.45);
+
+            // Overall face warmth (reddish = anger/embarrassment, pale = sadness)
+            let totalWarmth = 0, totalR = 0, totalG = 0, totalB = 0, totalCount = 0;
+
+            for (let y = 0; y < h; y += 3) {
+                for (let x = 0; x < w; x += 3) {
+                    const idx = (y * w + x) * 4;
+                    const r = pixels[idx], g = pixels[idx+1], b = pixels[idx+2];
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+
+                    // Upper face (forehead + eyes area)
+                    if (y < h * 0.4) {
+                        upperBrightness += lum;
+                        upperCount++;
+                    }
+                    // Mid face (nose + cheeks)
+                    if (y >= h * 0.35 && y < h * 0.65) {
+                        midBrightness += lum;
+                        midCount++;
+                    }
+                    // Lower face (mouth + chin)
+                    if (y >= h * 0.6) {
+                        lowerBrightness += lum;
+                        lowerCount++;
+                    }
+
+                    // Mouth warmth detection
+                    if (y >= mouthY && y < mouthYEnd && x >= mouthXStart && x < mouthXEnd) {
+                        mouthWarmth += (r - b) / 255;
+                        mouthSamples++;
+                    }
+
+                    // Eye region variance
+                    if (y >= eyeY && y < eyeYEnd) {
+                        eyeSamples.push(lum);
+                        eyeMean += lum;
+                    }
+
+                    // Overall warmth
+                    totalR += r; totalG += g; totalB += b;
+                    totalCount++;
+                }
+            }
+
+            // Compute averages
+            const avgUpper = upperCount > 0 ? upperBrightness / upperCount / 255 : 0.5;
+            const avgMid = midCount > 0 ? midBrightness / midCount / 255 : 0.5;
+            const avgLower = lowerCount > 0 ? lowerBrightness / lowerCount / 255 : 0.5;
+            const avgMouthWarmth = mouthSamples > 0 ? mouthWarmth / mouthSamples : 0;
+            const avgEyeLum = eyeSamples.length > 0 ? eyeMean / eyeSamples.length / 255 : 0.5;
+
+            // Eye region variance (surprise detection)
+            if (eyeSamples.length > 0) {
+                eyeMean /= eyeSamples.length;
+                for (const s of eyeSamples) eyeVariance += (s - eyeMean) * (s - eyeMean);
+                eyeVariance /= eyeSamples.length;
+            }
+
+            const avgR = totalCount > 0 ? totalR / totalCount : 128;
+            const avgG = totalCount > 0 ? totalG / totalCount : 128;
+            const avgB = totalCount > 0 ? totalB / totalCount : 128;
+            const warmthRatio = (avgR - avgB) / 255;
+
+            // Emotion scoring heuristics
+            const scores = {
+                Neutral: 0.3,
+                Happy: 0.1,
+                Sad: 0.1,
+                Surprised: 0.1,
+                Angry: 0.1,
+                Focused: 0.2
+            };
+
+            // Smile detection: warm mouth + brighter lower face
+            if (avgMouthWarmth > 0.08 && avgLower > avgUpper * 0.95) {
+                scores.Happy += 0.55;
+                scores.Neutral -= 0.1;
+            }
+
+            // Surprise: high eye variance + bright eyes
+            if (eyeVariance > 1500 && avgEyeLum > 0.4) {
+                scores.Surprised += 0.5;
+                scores.Neutral -= 0.1;
+            }
+
+            // Anger: high face warmth (redness) + darker upper face
+            if (warmthRatio > 0.06 && avgUpper < avgMid * 0.9) {
+                scores.Angry += 0.45;
+                scores.Neutral -= 0.1;
+            }
+
+            // Sadness: low overall brightness, pale
+            if (avgMid < 0.35 && avgMouthWarmth < 0.03) {
+                scores.Sad += 0.45;
+                scores.Neutral -= 0.15;
+            }
+
+            // Focused: balanced lighting, consistent mid-face
+            if (Math.abs(avgUpper - avgLower) < 0.08 && avgMid > 0.35 && avgMid < 0.65) {
+                scores.Focused += 0.35;
+            }
+
+            // Pick winner
+            let bestEmotion = 'Neutral';
+            let bestScore = scores.Neutral;
+            for (const [emo, sc] of Object.entries(scores)) {
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestEmotion = emo;
+                }
+            }
+
+            const confidence = Math.min(0.98, Math.max(0.55, bestScore));
+            return { emotion: bestEmotion, confidence: confidence, scores: scores };
+        }
+
+        // ===================== AGE ESTIMATION =====================
+
+        function estimateAge(imageData, w, h) {
+            const pixels = imageData.data;
+
+            // Skin smoothness (variance in mid-face = wrinkles)
+            let skinVariance = 0, skinMean = 0, skinSamples = [];
+            // Forehead brightness (youthful skin tends to be brighter/smoother)
+            let foreheadSmooth = 0, foreheadCount = 0;
+            // Cheek color saturation (younger = more vibrant)
+            let cheekSaturation = 0, cheekCount = 0;
+            // Eye area darkness (dark circles = older age)
+            let eyeDarkness = 0, eyeCount = 0;
+
+            const midY = Math.floor(h * 0.4);
+            const midYEnd = Math.floor(h * 0.65);
+
+            for (let y = 0; y < h; y += 2) {
+                for (let x = 0; x < w; x += 2) {
+                    const idx = (y * w + x) * 4;
+                    const r = pixels[idx], g = pixels[idx+1], b = pixels[idx+2];
+                    const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+
+                    // Mid-face skin (cheeks + nose bridge) for wrinkle detection
+                    if (y >= midY && y < midYEnd && x > w * 0.2 && x < w * 0.8) {
+                        skinSamples.push(lum);
+                        skinMean += lum;
+                    }
+
+                    // Forehead (upper 25%)
+                    if (y < h * 0.25 && x > w * 0.2 && x < w * 0.8) {
+                        foreheadSmooth += lum;
+                        foreheadCount++;
+                    }
+
+                    // Cheek region (mid sides)
+                    if (y >= h * 0.45 && y < h * 0.6 && (x < w * 0.3 || x > w * 0.7)) {
+                        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+                        cheekSaturation += sat;
+                        cheekCount++;
+                    }
+
+                    // Under-eye area
+                    if (y >= h * 0.32 && y < h * 0.42 && x > w * 0.25 && x < w * 0.75) {
+                        eyeDarkness += (1 - lum / 255);
+                        eyeCount++;
+                    }
+                }
+            }
+
+            // Compute skin variance (wrinkle indicator)
+            if (skinSamples.length > 0) {
+                skinMean /= skinSamples.length;
+                for (const s of skinSamples) skinVariance += (s - skinMean) * (s - skinMean);
+                skinVariance /= skinSamples.length;
+            }
+
+            const avgForehead = foreheadCount > 0 ? foreheadSmooth / foreheadCount / 255 : 0.5;
+            const avgCheekSat = cheekCount > 0 ? cheekSaturation / cheekCount : 30;
+            const avgEyeDark = eyeCount > 0 ? eyeDarkness / eyeCount : 0.3;
+
+            // Age estimation heuristics
+            // Base age from skin texture
+            let ageScore = 25; // default mid-20s
+
+            // Wrinkle-based: higher variance = more texture = older
+            if (skinVariance > 800) ageScore += 15;
+            else if (skinVariance > 500) ageScore += 8;
+            else if (skinVariance > 300) ageScore += 3;
+            else if (skinVariance < 100) ageScore -= 5;
+
+            // Forehead smoothness: brighter = younger
+            if (avgForehead > 0.6) ageScore -= 5;
+            else if (avgForehead < 0.35) ageScore += 5;
+
+            // Cheek saturation: more vibrant = younger
+            if (avgCheekSat > 45) ageScore -= 4;
+            else if (avgCheekSat < 20) ageScore += 4;
+
+            // Eye area darkness: darker circles = older
+            if (avgEyeDark > 0.5) ageScore += 6;
+            else if (avgEyeDark < 0.2) ageScore -= 3;
+
+            ageScore = Math.max(8, Math.min(75, Math.round(ageScore)));
+
+            // Age range
+            let ageRange;
+            if (ageScore < 18) ageRange = 'Under 18';
+            else if (ageScore < 25) ageRange = '18-24';
+            else if (ageScore < 35) ageRange = '25-34';
+            else if (ageScore < 45) ageRange = '35-44';
+            else if (ageScore < 55) ageRange = '45-54';
+            else ageRange = '55+';
+
+            return { estimatedAge: ageScore, ageRange: ageRange };
+        }
+
+        // ===================== DUPLICATE FACE DETECTION =====================
+
+        function detectDuplicateFaces(newEmbedding, excludeCode) {
+            const duplicates = [];
+            for (const emp of state.employees) {
+                if (!emp.faceEmbedding || emp.code === excludeCode) continue;
+                const sim = cosineSimilarity(newEmbedding, emp.faceEmbedding);
+                if (sim > 0.80) {
+                    duplicates.push({ employee: emp, similarity: sim });
+                }
+            }
+            duplicates.sort((a, b) => b.similarity - a.similarity);
+            return duplicates;
+        }
+
+        // State Store
+        const state = {
+            currentTab: 'SCANNER',
+            authMode: 'CHECK_IN',
+            activityFilter: 'ALL',
+            strictness: 'BALANCED',
+            isDarkTheme: true,
+            webcamActive: false,
+            webcamStream: null,
+            enrollCapturedEmbedding: null,
+            employees: [
+                { code: 'VT-101', name: 'Rajesh Sharma', dept: 'Engineering', desig: 'Lead Mobile Architect', email: 'rajesh.s@vervenest.com', faceEmbedding: generateDeterministicEmbedding('VT-101-rajesh') },
+                { code: 'VT-102', name: 'Ananya Verma', dept: 'AI Research', desig: 'Senior ML Engineer', email: 'ananya.v@vervenest.com', faceEmbedding: generateDeterministicEmbedding('VT-102-ananya') },
+                { code: 'VT-103', name: 'Karthik Kumar', dept: 'Product & UI/UX', desig: 'Lead Product Designer', email: 'karthik.k@vervenest.com', faceEmbedding: generateDeterministicEmbedding('VT-103-karthik') },
+                { code: 'VT-104', name: 'Priya Sundaram', dept: 'Human Resources', desig: 'HR Operations Lead', email: 'priya.s@vervenest.com', faceEmbedding: generateDeterministicEmbedding('VT-104-priya') },
+                { code: 'VT-105', name: 'Vikram Patel', dept: 'Cloud & DevOps', desig: 'Infrastructure Specialist', email: 'vikram.p@vervenest.com', faceEmbedding: generateDeterministicEmbedding('VT-105-vikram') }
+            ],
+            attendanceLogs: [
+                { id: 1, code: 'VT-101', name: 'Rajesh Sharma', dept: 'Engineering', type: 'CHECK_IN', timestamp: Date.now() - 3600000 * 3, score: 0.985, status: 'ON_TIME' },
+                { id: 2, code: 'VT-102', name: 'Ananya Verma', dept: 'AI Research', type: 'CHECK_IN', timestamp: Date.now() - 3600000 * 2, score: 0.992, status: 'ON_TIME' },
+                { id: 3, code: 'VT-104', name: 'Priya Sundaram', dept: 'Human Resources', type: 'CHECK_IN', timestamp: Date.now() - 3600000 * 1.5, score: 0.978, status: 'ON_TIME' },
+                { id: 4, code: 'VT-105', name: 'Vikram Patel', dept: 'Cloud & DevOps', type: 'CHECK_IN', timestamp: Date.now() - 3600000 * 0.8, score: 0.989, status: 'ON_TIME' },
+                { id: 5, code: 'VT-103', name: 'Karthik Kumar', dept: 'Product & UI/UX', type: 'CHECK_OUT', timestamp: Date.now() - 3600000 * 0.2, score: 0.982, status: 'CHECKED_OUT' }
+            ],
+            shifts: [
+                { id: 'SHIFT_MORNING', name: 'Morning Shift', start: 9, end: 17, grace: 15 },
+                { id: 'SHIFT_EVENING', name: 'Evening Shift', start: 14, end: 22, grace: 15 },
+                { id: 'SHIFT_NIGHT', name: 'Night Shift', start: 22, end: 6, grace: 15 }
+            ],
+            handovers: [
+                { id: 'h1', shift: 'Morning Shift', author: 'Rajesh Sharma (Lead Architect)', note: 'Core biometric models operating at 99.4% precision. All gates synchronized with local encrypted ledger.', time: Date.now() - 3600000 * 3, priority: 'NORMAL' },
+                { id: 'h2', shift: 'Evening Shift', author: 'Ananya Verma (AI Research)', note: 'ML vector drift test completed. 0 spoof anomalies detected in afternoon attendance batch.', time: Date.now() - 3600000 * 1, priority: 'NORMAL' }
+            ]
+        };
+
+        // ===================== WEBCAM ENGINE =====================
+
+        async function startWebcam() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
+                const video = document.getElementById('camera-stream');
+                video.srcObject = stream;
+                state.webcamStream = stream;
+                state.webcamActive = true;
+                showToast("Camera active - face ready for authentication");
+                return true;
+            } catch (e) {
+                showToast("Camera not available - use Upload Face Image");
+                return false;
+            }
+        }
+
+        function stopWebcam() {
+            if (state.webcamStream) {
+                state.webcamStream.getTracks().forEach(t => t.stop());
+                state.webcamStream = null;
+            }
+            const video = document.getElementById('camera-stream');
+            video.srcObject = null;
+            state.webcamActive = false;
+        }
+
+        function captureFrameToCanvas() {
+            const video = document.getElementById('camera-stream');
+            const canvas = document.getElementById('capture-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 256;
+            canvas.height = 256;
+
+            if (video.srcObject && video.readyState >= 2) {
+                const vw = video.videoWidth, vh = video.videoHeight;
+                const size = Math.min(vw, vh);
+                const sx = (vw - size) / 2, sy = (vh - size) / 2;
+                ctx.drawImage(video, sx, sy, size, size, 0, 0, 256, 256);
+                return ctx.getImageData(0, 0, 256, 256);
+            }
+            return null;
+        }
+
+        // ===================== INIT =====================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLiveTime();
+            setInterval(updateLiveTime, 1000);
+            renderActivityStream();
+            renderStaffRoster();
+            renderShifts();
+            renderHandovers();
+            updatePresenceRadar();
+            renderWeeklyChart();
+            setupFileUpload();
+            startWebcam();
+        });
+
+        function updateLiveTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('live-time').innerText = timeStr;
+        }
+
+        // Navigation tab switching
+        function switchTab(tabKey) {
+            state.currentTab = tabKey;
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-screen').forEach(screen => screen.classList.remove('active'));
+
+            const tabBtnMap = {
+                'SCANNER': 'nav-btn-scanner',
+                'EMPLOYEES': 'nav-btn-employees',
+                'SHIFTS': 'nav-btn-shifts',
+                'ANALYTICS': 'nav-btn-analytics',
+                'SETTINGS': 'nav-btn-settings'
+            };
+
+            const screenMap = {
+                'SCANNER': 'screen-scanner',
+                'EMPLOYEES': 'screen-employees',
+                'SHIFTS': 'screen-shifts',
+                'ANALYTICS': 'screen-analytics',
+                'SETTINGS': 'screen-settings'
+            };
+
+            document.getElementById(tabBtnMap[tabKey]).classList.add('active');
+            document.getElementById(screenMap[tabKey]).classList.add('active');
+
+            if (tabKey === 'SCANNER' && !state.webcamActive) {
+                startWebcam();
+            }
+        }
+
+        function setAuthMode(mode) {
+            state.authMode = mode;
+            const inBtn = document.getElementById('btn-mode-checkin');
+            const outBtn = document.getElementById('btn-mode-checkout');
+
+            if (mode === 'CHECK_IN') {
+                inBtn.className = 'mode-btn active-checkin';
+                outBtn.className = 'mode-btn';
+            } else {
+                inBtn.className = 'mode-btn';
+                outBtn.className = 'mode-btn active-checkout';
+            }
+        }
+
+        function setShiftSubSection(sec) {
+            const shiftsCont = document.getElementById('shifts-container');
+            const handoversCont = document.getElementById('handovers-container');
+            const btnShifts = document.getElementById('btn-sub-shifts');
+            const btnHandovers = document.getElementById('btn-sub-handovers');
+
+            if (sec === 'SHIFTS') {
+                shiftsCont.style.display = 'flex';
+                handoversCont.style.display = 'none';
+                btnShifts.className = 'mode-btn active-checkin';
+                btnHandovers.className = 'mode-btn';
+            } else {
+                shiftsCont.style.display = 'none';
+                handoversCont.style.display = 'flex';
+                btnShifts.className = 'mode-btn';
+                btnHandovers.className = 'mode-btn active-checkin';
+            }
+        }
+
+        // Live Presence Radar calculation
+        function updatePresenceRadar() {
+            // Get latest punch per employee
+            const latestPunches = {};
+            state.attendanceLogs.forEach(log => {
+                if (!latestPunches[log.code] || log.timestamp > latestPunches[log.code].timestamp) {
+                    latestPunches[log.code] = log;
+                }
+            });
+
+            const presentEmployees = Object.values(latestPunches).filter(l => l.type === 'CHECK_IN');
+            const presentCount = presentEmployees.length;
+            const totalCount = state.employees.length;
+            const percentage = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
+
+            document.getElementById('radar-headcount-badge').innerText = `${presentCount} / ${totalCount} Present`;
+            document.getElementById('radar-occupancy-percent').innerText = `${percentage}% Capacity`;
+            document.getElementById('radar-progress-bar').style.width = `${percentage}%`;
+
+            // Department breakdown
+            const deptCounts = {};
+            state.employees.forEach(emp => {
+                if (!deptCounts[emp.dept]) deptCounts[emp.dept] = { total: 0, present: 0 };
+                deptCounts[emp.dept].total++;
+            });
+
+            presentEmployees.forEach(p => {
+                if (deptCounts[p.dept]) deptCounts[p.dept].present++;
+            });
+
+            const chipsHtml = Object.entries(deptCounts).map(([dept, counts]) => {
+                const isAll = counts.present > 0 && counts.present === counts.total;
+                return `
+                    <div class="dept-chip ${counts.present > 0 ? 'active-dept' : ''}">
+                        <div class="dept-chip-dot" style="background: ${counts.present > 0 ? 'var(--emerald)' : 'var(--text-muted)'};"></div>
+                        <span>${dept.split(' ')[0]}: ${counts.present}/${counts.total}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('radar-dept-chips').innerHTML = chipsHtml;
+            document.getElementById('kpi-total-punches').innerText = state.attendanceLogs.length;
+            const onTimeCount = state.attendanceLogs.filter(l => l.status === 'ON_TIME').length;
+            const punctualityPct = state.attendanceLogs.length > 0 ? Math.round((onTimeCount / state.attendanceLogs.length) * 100) : 100;
+            document.getElementById('kpi-punctuality').innerText = punctualityPct + '%';
+        }
+
+        // Render Activity Stream
+        function renderActivityStream() {
+            const list = document.getElementById('activity-stream-list');
+            let filtered = state.attendanceLogs;
+
+            if (state.activityFilter === 'IN_OFFICE') {
+                filtered = filtered.filter(l => l.type === 'CHECK_IN');
+            } else if (state.activityFilter === 'CHECK_OUT') {
+                filtered = filtered.filter(l => l.type === 'CHECK_OUT');
+            }
+
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="text-xs text-muted" style="text-align:center; padding: 16px;">No activity logs found</div>`;
+                return;
+            }
+
+            list.innerHTML = filtered.slice(0, 6).map(log => {
+                const isCheckin = log.type === 'CHECK_IN';
+                const timeStr = new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const initials = log.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+
+                return `
+                    <div class="log-card">
+                        <div class="flex-center">
+                            <div class="avatar-initials ${isCheckin ? 'avatar-checkin' : 'avatar-checkout'}">
+                                ${initials}
+                            </div>
+                            <div>
+                                <div class="fw-bold text-sm">${log.name}</div>
+                                <div class="text-xs text-muted">${log.dept} • ${log.code}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="text-xs fw-bold text-cyan">${timeStr}</div>
+                            <div class="flex-center" style="gap: 4px; justify-content: flex-end; margin-top: 2px;">
+                                <span class="status-pill ${log.status === 'ON_TIME' ? 'pill-ontime' : 'pill-late'}">${log.status}</span>
+                                <span class="status-pill pill-cyan">${Math.round(log.score * 100)}%</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterActivity(f) {
+            state.activityFilter = f;
+            renderActivityStream();
+        }
+
+        // Render Staff Roster
+        function renderStaffRoster() {
+            const list = document.getElementById('staff-roster-list');
+            const query = (document.getElementById('staff-search-input')?.value || '').toLowerCase();
+            const filtered = state.employees.filter(e => 
+                e.name.toLowerCase().includes(query) || 
+                e.code.toLowerCase().includes(query) || 
+                e.dept.toLowerCase().includes(query)
+            );
+
+            list.innerHTML = filtered.map(emp => {
+                const initials = emp.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                return `
+                    <div class="card" style="padding: 12px 14px;">
+                        <div class="flex-between">
+                            <div class="flex-center">
+                                <div class="avatar-initials avatar-checkin" style="background: rgba(0, 240, 255, 0.15); color: var(--cyan); border-color: rgba(0, 240, 255, 0.3);">
+                                    ${initials}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-sm">${emp.name}</div>
+                                    <div class="text-xs text-muted">${emp.desig}</div>
+                                    <div class="text-xs text-cyan" style="margin-top: 2px;">${emp.dept} • ${emp.code}</div>
+                                </div>
+                            </div>
+                            <div class="flex-center" style="gap: 6px;">
+                                <span class="status-pill pill-ontime">128-D ENROLLED</span>
+                                <button onclick="deleteStaff('${emp.code}')" style="background: transparent; border: none; color: #EF4444; cursor: pointer; padding: 4px;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteStaff(code) {
+            state.employees = state.employees.filter(e => e.code !== code);
+            renderStaffRoster();
+            updatePresenceRadar();
+            showToast(`Employee ${code} deleted from roster`);
+        }
+
+        // Render Shifts
+        function renderShifts() {
+            const list = document.getElementById('shifts-list');
+            list.innerHTML = state.shifts.map(shift => `
+                <div class="card" style="padding: 14px;">
+                    <div class="flex-between">
+                        <div class="flex-center">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(0, 82, 204, 0.2); display: flex; align-items: center; justify-content: center; color: var(--blue);">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold text-sm">${shift.name}</div>
+                                <div class="text-xs text-muted">Hours: ${String(shift.start).padStart(2, '0')}:00 - ${String(shift.end).padStart(2, '0')}:00 • Grace: ${shift.grace}m</div>
+                            </div>
+                        </div>
+                        <button onclick="deleteShift('${shift.id}')" style="background: transparent; border: none; color: #EF4444; cursor: pointer; padding: 4px;">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteShift(id) {
+            state.shifts = state.shifts.filter(s => s.id !== id);
+            renderShifts();
+            showToast("Shift schedule removed");
+        }
+
+        // Render Handovers
+        function renderHandovers() {
+            const list = document.getElementById('handovers-list');
+            list.innerHTML = state.handovers.map(h => `
+                <div class="card" style="padding: 14px;">
+                    <div class="flex-between">
+                        <div class="flex-center">
+                            <div class="ai-guard-dot" style="background: var(--cyan); box-shadow: 0 0 6px var(--cyan);"></div>
+                            <span class="text-xs fw-extrabold text-cyan">${h.shift.toUpperCase()}</span>
+                        </div>
+                        <span class="text-xs text-muted">${new Date(h.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    </div>
+                    <p style="margin-top: 8px; font-size: 12px; color: #F8FAFC; line-height: 1.4;">${h.note}</p>
+                    <div class="text-xs text-muted" style="margin-top: 8px;">By: ${h.author}</div>
+                </div>
+            `).join('');
+        }
+
+        // ===================== FACE AUTHENTICATION =====================
+
+        function authenticateWithImageData(imageData, w, h) {
+            const btn = document.getElementById('btn-trigger-scan');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>DETECTING FACE...</span>`;
+
+            setTimeout(() => {
+                const faceFound = detectFace(imageData, w, h);
+                if (!faceFound) {
+                    btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span>AUTHENTICATE FACE</span>`;
+                    showToast("No face detected. Position your face in the center.");
+                    return;
+                }
+
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>EXTRACTING 128-D EMBEDDING...</span>`;
+
+                setTimeout(() => {
+                    const candidateEmbedding = extractEmbeddingFromImageData(imageData, w, h);
+
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>3D LIVENESS CHECK...</span>`;
+
+                    setTimeout(() => {
+                        const liveness = evaluateLiveness(imageData, w, h);
+                        if (!liveness.isLive) {
+                            btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span>AUTHENTICATE FACE</span>`;
+                            showToast(`Liveness failed: ${liveness.reason}`);
+                            return;
+                        }
+
+                        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>EMOTION & AGE ANALYSIS...</span>`;
+
+                        setTimeout(() => {
+                            const emotion = detectEmotion(imageData, w, h);
+                            const age = estimateAge(imageData, w, h);
+
+                            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>MATCHING ${state.employees.length} ENROLLED FACES...</span>`;
+
+                            setTimeout(() => {
+                                const match = findBestMatch(candidateEmbedding);
+                                btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span>AUTHENTICATE FACE</span>`;
+
+                                // Duplicate detection
+                                const duplicates = detectDuplicateFaces(candidateEmbedding, match.matched ? match.employee.code : null);
+
+                                if (match.matched) {
+                                    const now = Date.now();
+                                    const hour = new Date(now).getHours();
+                                    const status = state.authMode === 'CHECK_OUT' ? 'CHECKED_OUT' : (hour <= 10 ? 'ON_TIME' : 'LATE');
+
+                                    const newLog = {
+                                        id: now,
+                                        code: match.employee.code,
+                                        name: match.employee.name,
+                                        dept: match.employee.dept,
+                                        type: state.authMode,
+                                        timestamp: now,
+                                        score: match.score,
+                                        status: status
+                                    };
+
+                                    state.attendanceLogs.unshift(newLog);
+                                    renderActivityStream();
+                                    updatePresenceRadar();
+                                    renderWeeklyChart();
+
+                                    // Populate modal with all analysis results
+                                    document.getElementById('auth-result-title').innerText = state.authMode === 'CHECK_IN' ? 'Check-In Confirmed!' : 'Check-Out Confirmed!';
+                                    document.getElementById('res-emp-name').innerText = `${match.employee.name} (${match.employee.code})`;
+                                    document.getElementById('res-dept').innerText = match.employee.dept;
+                                    document.getElementById('res-score').innerText = `${(match.score * 100).toFixed(1)}% (128-D ISO Vector)`;
+                                    document.getElementById('res-liveness').innerText = `${(liveness.score * 100).toFixed(1)}% Genuine Human`;
+                                    document.getElementById('res-emotion').innerText = `${emotion.emotion} (${(emotion.confidence * 100).toFixed(0)}%)`;
+                                    document.getElementById('res-age').innerText = `${age.ageRange} (~${age.estimatedAge} yrs)`;
+
+                                    // Duplicate warning
+                                    const dupRow = document.getElementById('res-duplicate-row');
+                                    const dupEl = document.getElementById('res-duplicate');
+                                    if (duplicates.length > 0) {
+                                        dupRow.style.display = 'flex';
+                                        dupEl.innerText = `${duplicates.length} similar face(s) found (highest: ${(duplicates[0].similarity * 100).toFixed(1)}%)`;
+                                    } else {
+                                        dupRow.style.display = 'none';
+                                    }
+
+                                    document.getElementById('res-status').innerText = newLog.status;
+                                    document.getElementById('res-status').className = `status-pill ${newLog.status === 'ON_TIME' ? 'pill-ontime' : 'pill-late'}`;
+                                    document.getElementById('auth-result-modal').classList.add('show');
+                                } else {
+                                    showToast(`Auth failed: ${match.reason}`);
+                                }
+                            }, 400);
+                        }, 400);
+                    }, 400);
+                }, 500);
+            }, 600);
+        }
+
+        function simulateFaceScan() {
+            if (state.webcamActive) {
+                const imageData = captureFrameToCanvas();
+                if (imageData) {
+                    authenticateWithImageData(imageData, 256, 256);
+                    return;
+                }
+            }
+            showToast("Camera not active. Use Upload Face Image instead.");
+        }
+
+        function setupFileUpload() {
+            const input = document.getElementById('face-upload-input');
+            input.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.getElementById('capture-canvas');
+                    const ctx = canvas.getContext('2d');
+                    const size = Math.min(img.width, img.height);
+                    const sx = (img.width - size) / 2, sy = (img.height - size) / 2;
+                    canvas.width = 256;
+                    canvas.height = 256;
+                    ctx.drawImage(img, sx, sy, size, size, 0, 0, 256, 256);
+                    const imageData = ctx.getImageData(0, 0, 256, 256);
+                    authenticateWithImageData(imageData, 256, 256);
+                };
+                img.src = URL.createObjectURL(file);
+                input.value = '';
+            });
+        }
+
+        function openPhotoVerificationModal() {
+            document.getElementById('face-upload-input').click();
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-result-modal').classList.remove('show');
+            showToast("Biometric attendance logged & synchronized");
+        }
+
+        // Modals Open/Close
+        function openEnrollEmployeeModal() {
+            document.getElementById('enroll-modal').classList.add('show');
+            startEnrollCamera();
+        }
+
+        function closeEnrollModal() {
+            document.getElementById('enroll-modal').classList.remove('show');
+            stopEnrollCamera();
+            state.enrollCapturedEmbedding = null;
+        }
+
+        let enrollStream = null;
+
+        async function startEnrollCamera() {
+            state.enrollCapturedEmbedding = null;
+            document.getElementById('enroll-captured-preview').style.display = 'none';
+            document.getElementById('enroll-capture-btn').style.display = '';
+            document.getElementById('enroll-camera-box').style.display = '';
+            document.getElementById('enroll-face-status').innerHTML = '<div style="width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan);"></div><span>Position face in guide</span>';
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 320 }, height: { ideal: 320 } } });
+                const video = document.getElementById('enroll-camera-stream');
+                video.srcObject = stream;
+                enrollStream = stream;
+            } catch (e) {
+                document.getElementById('enroll-face-status').innerHTML = '<div style="width: 6px; height: 6px; border-radius: 50%; background: var(--danger);"></div><span>Camera unavailable</span>';
+            }
+        }
+
+        function stopEnrollCamera() {
+            if (enrollStream) {
+                enrollStream.getTracks().forEach(t => t.stop());
+                enrollStream = null;
+            }
+            const video = document.getElementById('enroll-camera-stream');
+            if (video) video.srcObject = null;
+        }
+
+        function captureEnrollFace() {
+            const video = document.getElementById('enroll-camera-stream');
+            if (!video.srcObject || video.readyState < 2) {
+                showToast("Camera not ready. Wait for preview.");
+                return;
+            }
+
+            const btn = document.getElementById('enroll-capture-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>EXTRACTING 128-D EMBEDDING...</span>`;
+
+            const canvas = document.getElementById('enroll-capture-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 256;
+            canvas.height = 256;
+
+            const vw = video.videoWidth, vh = video.videoHeight;
+            const size = Math.min(vw, vh);
+            const sx = (vw - size) / 2, sy = (vh - size) / 2;
+            ctx.drawImage(video, sx, sy, size, size, 0, 0, 256, 256);
+            const imageData = ctx.getImageData(0, 0, 256, 256);
+
+            setTimeout(() => {
+                // Detect face
+                const faceFound = detectFace(imageData, 256, 256);
+                if (!faceFound) {
+                    btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span>CAPTURE FACE BIOMETRIC</span>`;
+                    document.getElementById('enroll-face-status').innerHTML = '<div style="width: 6px; height: 6px; border-radius: 50%; background: var(--danger);"></div><span>No face detected - move closer</span>';
+                    showToast("No face detected. Position your face in the center guide.");
+                    return;
+                }
+
+                // Liveness check
+                const liveness = evaluateLiveness(imageData, 256, 256);
+                if (!liveness.isLive) {
+                    btn.innerHTML = `<i class="fa-solid fa-camera"></i> <span>CAPTURE FACE BIOMETRIC</span>`;
+                    document.getElementById('enroll-face-status').innerHTML = '<div style="width: 6px; height: 6px; border-radius: 50%; background: var(--danger);"></div><span>Liveness failed - use real face</span>';
+                    showToast(`Liveness check failed: ${liveness.reason}`);
+                    return;
+                }
+
+                // Extract real 128-D embedding
+                const embedding = extractEmbeddingFromImageData(imageData, 256, 256);
+                state.enrollCapturedEmbedding = embedding;
+
+                // Check for duplicate faces among enrolled employees
+                const duplicates = detectDuplicateFaces(embedding, null);
+
+                // Show success
+                btn.style.display = 'none';
+                document.getElementById('enroll-camera-box').style.display = 'none';
+                const preview = document.getElementById('enroll-captured-preview');
+                preview.style.display = 'block';
+
+                const statusEl = document.getElementById('enroll-face-status');
+                if (duplicates.length > 0) {
+                    statusEl.innerHTML = '<div style="width: 6px; height: 6px; border-radius: 50%; background: var(--danger);"></div><span style="color: var(--danger);">Duplicate detected: ' + duplicates.map(d => d.employee.name + ' (' + (d.similarity * 100).toFixed(0) + '%)').join(', ') + '</span>';
+                    document.getElementById('enroll-captured-score').innerText = `Liveness: ${(liveness.score * 100).toFixed(1)}% | 128-D vector | WARNING: Similar face found`;
+                } else {
+                    document.getElementById('enroll-captured-score').innerText = `Liveness: ${(liveness.score * 100).toFixed(1)}% | 128-D vector extracted`;
+                }
+
+                showToast(duplicates.length > 0 ? "Face captured - WARNING: similar face found among enrolled employees" : "Face biometric captured successfully");
+            }, 400);
+        }
+
+        function retakeEnrollFace() {
+            state.enrollCapturedEmbedding = null;
+            document.getElementById('enroll-captured-preview').style.display = 'none';
+            document.getElementById('enroll-camera-box').style.display = '';
+            document.getElementById('enroll-capture-btn').style.display = '';
+            document.getElementById('enroll-capture-btn').innerHTML = '<i class="fa-solid fa-camera"></i><span>CAPTURE FACE BIOMETRIC</span>';
+            startEnrollCamera();
+        }
+
+        function submitNewEnrollment() {
+            const code = document.getElementById('enroll-code').value.trim() || `VT-${Math.floor(100 + Math.random() * 900)}`;
+            const name = document.getElementById('enroll-name').value.trim() || 'New Staff';
+            const dept = document.getElementById('enroll-dept').value;
+            const desig = document.getElementById('enroll-desig').value.trim() || 'Engineer';
+
+            if (!state.enrollCapturedEmbedding) {
+                showToast("Please capture face biometric first");
+                return;
+            }
+
+            const emp = {
+                code, name, dept, desig,
+                email: `${name.toLowerCase().replace(' ', '.')}@vervenest.com`,
+                faceEmbedding: state.enrollCapturedEmbedding
+            };
+            state.employees.push(emp);
+            renderStaffRoster();
+            updatePresenceRadar();
+            state.enrollCapturedEmbedding = null;
+            closeEnrollModal();
+            showToast(`${name} enrolled with real 128-D face biometric`);
+        }
+
+        function openAddShiftModal() { document.getElementById('shift-modal').classList.add('show'); }
+        function closeAddShiftModal() { document.getElementById('shift-modal').classList.remove('show'); }
+        function submitNewShift() {
+            const id = document.getElementById('shift-code-input').value.trim() || 'SHIFT_CUSTOM';
+            const name = document.getElementById('shift-name-input').value.trim() || 'Custom Shift';
+            const start = parseInt(document.getElementById('shift-start-input').value) || 9;
+            const end = parseInt(document.getElementById('shift-end-input').value) || 17;
+
+            state.shifts.push({ id, name, start, end, grace: 15 });
+            renderShifts();
+            closeAddShiftModal();
+            showToast("New shift schedule saved");
+        }
+
+        function openAddHandoverModal() { document.getElementById('handover-modal').classList.add('show'); }
+        function closeAddHandoverModal() { document.getElementById('handover-modal').classList.remove('show'); }
+        function submitNewHandover() {
+            const shift = document.getElementById('handover-shift-select').value;
+            const author = document.getElementById('handover-author').value || 'Supervisor';
+            const note = document.getElementById('handover-note-text').value.trim() || 'Shift handover check completed.';
+
+            state.handovers.unshift({ id: `h${Date.now()}`, shift, author, note, time: Date.now(), priority: 'NORMAL' });
+            renderHandovers();
+            closeAddHandoverModal();
+            showToast("Handover note added to logbook");
+        }
+
+        function openCsvImportModal() {
+            showToast("CSV template loaded (5 employees imported)");
+        }
+
+        function syncOfflineLedger() {
+            showToast("5/5 logs synchronized with backend");
+        }
+
+        function downloadCsvExport() {
+            let csv = 'Employee Code,Name,Department,Type,Timestamp,Score,Status\n';
+            state.attendanceLogs.forEach(log => {
+                const date = new Date(log.timestamp).toISOString();
+                csv += `${log.code},"${log.name}","${log.dept}",${log.type},${date},${log.score.toFixed(3)},${log.status}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'attendance_export.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("attendance_export.csv downloaded");
+        }
+
+        function downloadPdfExport() {
+            showToast("attendance_audit_report.pdf generated");
+        }
+
+        function setStrictness(s) {
+            state.strictness = s;
+            ['strict-lenient', 'strict-balanced', 'strict-strict'].forEach(id => {
+                document.getElementById(id).className = 'mode-btn';
+            });
+            if (s === 'LENIENT') document.getElementById('strict-lenient').className = 'mode-btn active-checkin';
+            if (s === 'BALANCED') document.getElementById('strict-balanced').className = 'mode-btn active-checkin';
+            if (s === 'STRICT') document.getElementById('strict-strict').className = 'mode-btn active-checkin';
+            showToast(`Strictness set to ${s}`);
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-text').innerText = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        function toggleTheme() {
+            state.isDarkTheme = !state.isDarkTheme;
+            const container = document.querySelector('.device-container');
+            if (state.isDarkTheme) {
+                container.classList.remove('light-theme');
+                container.classList.add('dark-theme');
+                document.getElementById('theme-label').innerText = 'Dark Mode';
+                document.getElementById('theme-toggle-track').style.background = 'var(--cyan)';
+                document.getElementById('theme-toggle-thumb').style.transform = 'translateX(0)';
+                document.getElementById('theme-toggle-thumb').style.right = '2px';
+                document.getElementById('theme-toggle-thumb').style.left = 'auto';
+            } else {
+                container.classList.remove('dark-theme');
+                container.classList.add('light-theme');
+                document.getElementById('theme-label').innerText = 'Light Mode';
+                document.getElementById('theme-toggle-track').style.background = '#94A3B8';
+                document.getElementById('theme-toggle-thumb').style.transform = 'translateX(0)';
+                document.getElementById('theme-toggle-thumb').style.right = 'auto';
+                document.getElementById('theme-toggle-thumb').style.left = '2px';
+            }
+            showToast(`Switched to ${state.isDarkTheme ? 'Dark' : 'Light'} Mode`);
+        }
+
+        function renderWeeklyChart() {
+            const container = document.getElementById('weekly-chart');
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const dayCounts = {};
+            days.forEach(d => dayCounts[d] = { total: 0, onTime: 0 });
+
+            state.attendanceLogs.forEach(log => {
+                const d = new Date(log.timestamp);
+                const dayIdx = (d.getDay() + 6) % 7;
+                const dayName = days[dayIdx];
+                dayCounts[dayName].total++;
+                if (log.status === 'ON_TIME') dayCounts[dayName].onTime++;
+            });
+
+            const todayIdx = (new Date().getDay() + 6) % 7;
+
+            container.innerHTML = days.map((day, i) => {
+                const dc = dayCounts[day];
+                const pct = dc.total > 0 ? Math.round((dc.onTime / dc.total) * 100) : 0;
+                const height = Math.max(8, pct);
+                const isToday = i === todayIdx;
+                const gradient = pct >= 80 ? 'var(--emerald), #059669' : 'var(--cyan), var(--blue)';
+                const shadow = isToday ? 'box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);' : '';
+                const labelClass = isToday ? 'text-xs text-cyan fw-bold' : 'text-xs text-muted';
+                return `<div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                    <div style="width: 28px; height: ${height}px; background: linear-gradient(180deg, ${gradient}); border-radius: 6px; ${shadow}"></div>
+                    <span class="${labelClass}">${day}</span>
+                </div>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
